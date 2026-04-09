@@ -4,12 +4,17 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import { format } from 'date-fns'
-import { ArrowLeft, Pin, Pencil, Eye, CalendarDays, User, Tag } from 'lucide-react'
-import { getArticle, getCategories, incrementViewCount } from '@/lib/firestore'
+import { ArrowLeft, Pin, Pencil, Trash2, Eye, CalendarDays, User, Tag } from 'lucide-react'
+import { getArticle, getCategories, incrementViewCount, deleteArticle } from '@/lib/firestore'
 import type { Article, Category } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
+  AlertDialogTitle, AlertDialogDescription, AlertDialogFooter,
+  AlertDialogAction, AlertDialogCancel,
+} from '@/components/ui/alert-dialog'
 
 export function ArticleDetail() {
   const { id } = useParams<{ id: string }>()
@@ -64,9 +69,38 @@ export function ArticleDetail() {
         <Button variant="ghost" size="sm" onClick={() => navigate('/articles')}>
           <ArrowLeft className="h-4 w-4 mr-1" /> Articles
         </Button>
-        <Button size="sm" onClick={() => navigate(`/articles/${article.id}/edit`)}>
-          <Pencil className="h-4 w-4 mr-1" /> Edit
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" onClick={() => navigate(`/articles/${article.id}/edit`)}>
+            <Pencil className="h-4 w-4 mr-1" /> Edit
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="destructive">
+                <Trash2 className="h-4 w-4 mr-1" /> Delete
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete article?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will permanently delete "{article.title}". This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={async () => {
+                    await deleteArticle(article.id)
+                    navigate('/articles')
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
 
       {/* Header */}

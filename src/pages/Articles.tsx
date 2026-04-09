@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { format } from 'date-fns'
 import { Search, Pin, ArrowUpDown, ArrowUp, ArrowDown, FileText } from 'lucide-react'
 import { getArticles, getCategories } from '@/lib/firestore'
@@ -44,12 +44,13 @@ function SortButton({
 
 export function Articles() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [articles, setArticles] = useState<Article[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('all')
-  const [tagFilter, setTagFilter] = useState<string | null>(null)
+  const [search, setSearch] = useState(searchParams.get('search') ?? '')
+  const [categoryFilter, setCategoryFilter] = useState(searchParams.get('category') ?? 'all')
+  const [tagFilter, setTagFilter] = useState<string | null>(searchParams.get('tag') ?? null)
   const [sortField, setSortField] = useState<SortField>('updatedAt')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
 

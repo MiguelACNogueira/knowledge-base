@@ -1,8 +1,11 @@
 import { NavLink } from 'react-router-dom'
-import { Home, FileText, Tag, X } from 'lucide-react'
+import { Home, FileText, Tag, X, LogOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { useAuth } from '@/contexts/AuthContext'
+import { signOutUser } from '@/lib/auth'
 
 const navItems = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -16,17 +19,14 @@ interface SidebarProps {
 }
 
 export function Sidebar({ open, onClose }: SidebarProps) {
+  const { user } = useAuth()
+
   return (
     <>
-      {/* Mobile overlay */}
       {open && (
-        <div
-          className="fixed inset-0 z-20 bg-black/50 lg:hidden"
-          onClick={onClose}
-        />
+        <div className="fixed inset-0 z-20 bg-black/50 lg:hidden" onClick={onClose} />
       )}
 
-      {/* Sidebar */}
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar-width)] flex-col bg-card border-r border-border transition-transform duration-200',
@@ -37,12 +37,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         {/* Header */}
         <div className="flex h-14 items-center justify-between px-4">
           <span className="text-lg font-semibold tracking-tight">Knowledge Base</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={onClose}
-          >
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={onClose}>
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -71,6 +66,26 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             </NavLink>
           ))}
         </nav>
+
+        {/* User footer */}
+        {user && (
+          <>
+            <Separator />
+            <div className="p-3 flex items-center gap-2">
+              <Avatar className="h-7 w-7">
+                <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? ''} />
+                <AvatarFallback>{user.displayName?.[0] ?? '?'}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium truncate">{user.displayName}</p>
+                <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+              </div>
+              <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={signOutUser}>
+                <LogOut className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </>
+        )}
       </aside>
     </>
   )
