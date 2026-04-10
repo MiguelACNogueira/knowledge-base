@@ -1,12 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { Toaster } from 'sonner'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { Layout } from '@/components/Layout'
 import { Login } from '@/pages/Login'
 import { Home } from '@/pages/Home'
 import { Articles } from '@/pages/Articles'
 import { ArticleDetail } from '@/pages/ArticleDetail'
-import { NewArticle } from '@/pages/NewArticle'
-import { EditArticle } from '@/pages/EditArticle'
+import { NewArticle, EditArticle } from '@/pages/ArticleEditor'
 import { Categories } from '@/pages/Categories'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -43,6 +43,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <AppRoutes />
+        <Toaster richColors position="top-right" />
       </AuthProvider>
     </BrowserRouter>
   )
